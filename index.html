@@ -98,26 +98,45 @@
       // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
       // expected to change.
 
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
+      // Caverns of Kolga: the HUD is drawn at the canvas corners, so the canvas must never be
+      // bigger than the window. Unity's Default template picks the layout by user agent alone and
+      // gives everything else a fixed 960 x 600 box centred in the page, so a
+      // phone that does not say iPhone/Android (iPadOS Safari, "Request Desktop Website", a small
+      // or rotated window) crops the canvas and the HUD with it. Here the canvas fills the window
+      // on any phone, touch screen, or window too small for the box, and the choice is made again
+      // on every resize or rotation.
+      var meta = document.createElement('meta');
+      meta.name = 'viewport';
+      meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+      document.getElementsByTagName('head')[0].appendChild(meta);
 
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        document.querySelector("#unity-container").className = "unity-mobile";
-        canvas.className = "unity-mobile";
-
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
-
-
-      } else {
-        // Desktop style: Render the game canvas container in a window that can be maximized to fullscreen:
-        fullscreenContainer.style.width = "960px";
-        fullscreenContainer.style.height = "600px";
+      var container = document.querySelector("#unity-container");
+      var footerHeight = 38;
+      function kolgaFill() {
+        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) return true;
+        if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return true;
+        return window.innerWidth < 960 || window.innerHeight < 600 + footerHeight;
       }
+      function kolgaLayout() {
+        if (kolgaFill()) {
+          // Fill the whole browser client area with the game canvas.
+          container.className = "unity-mobile";
+          canvas.className = "unity-mobile";
+          fullscreenContainer.style.width = "";
+          fullscreenContainer.style.height = "";
+        } else {
+          // Desktop style: the game canvas in a centred box that can be maximized to fullscreen.
+          container.className = "unity-desktop";
+          canvas.className = "";
+          fullscreenContainer.style.width = "960px";
+          fullscreenContainer.style.height = "600px";
+        }
+      }
+      kolgaLayout();
+      window.addEventListener("resize", kolgaLayout);
+
+      // To lower canvas resolution on mobile devices to gain some
+      // performance, set config.devicePixelRatio = 1 here.
 
 
       var script = document.createElement("script");
