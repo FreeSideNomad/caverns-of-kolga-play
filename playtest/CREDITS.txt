@@ -1,0 +1,4 @@
+Caverns of Kolga - credits
+
+Font: Press Start 2P by CodeMan38 (Cody Boisclair), licensed under the SIL Open Font License 1.1
+(see OFL.txt). The game draws it from a bitmap made from the font file.
