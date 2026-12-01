@@ -5,6 +5,14 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity Web Player | Caverns of Kolga</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <!-- Feature 016: a home-screen web app, so on iPhone it opens full screen from the home screen. -->
+    <link rel="manifest" href="TemplateData/manifest.json">
+    <link rel="apple-touch-icon" href="TemplateData/icon-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kolga">
+    <meta name="theme-color" content="#04060e">
     <link rel="stylesheet" href="TemplateData/style.css">
   </head>
   <body>
@@ -107,7 +115,9 @@
       // on every resize or rotation.
       var meta = document.createElement('meta');
       meta.name = 'viewport';
-      meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+      // viewport-fit=cover (feature 016): the canvas reaches under the notch and the home bar, and
+      // the game keeps its controls out of them with env(safe-area-inset-*) (KolgaTouch.jslib).
+      meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes, viewport-fit=cover';
       document.getElementsByTagName('head')[0].appendChild(meta);
 
       var container = document.querySelector("#unity-container");
